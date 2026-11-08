@@ -1,37 +1,47 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp, getApp, getApps } from "firebase/app";
-import { initializeAuth, getReactNativePersistence, getAuth } from 'firebase/auth';
-import { getDatabase } from 'firebase/database';
-import { getStorage } from 'firebase/storage'; // Import getStorage
-import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
+import { initializeAuth, getReactNativePersistence, getAuth } from "firebase/auth";
+import { getDatabase } from "firebase/database";
+import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
+import ReactNativeAsyncStorage from "@react-native-async-storage/async-storage";
 
+// Replace the placeholder values below with your Firebase project credentials.
+// To find these:
+// 1. Open the Firebase Console (https://console.firebase.google.com/)
+// 2. Select your Firebase project
+// 3. Go to Project Settings (gear icon) > General
+// 4. Scroll down to "Your apps" and select your Web app (or click "</>" to register one)
+// 5. Copy your firebaseConfig object here:
 const firebaseConfig = {
-  apiKey: "AIzaSyDIiMrARoM7TCQaa3BuSvE7-t5f2Onnw7E",
-  authDomain: "jupiter-hub-e3637.firebaseapp.com",
-  databaseURL: "https://jupiter-hub-e3637-default-rtdb.firebaseio.com",
-  projectId: "jupiter-hub-e3637",
-  storageBucket: "jupiter-hub-e3637.firebasestorage.app",
-  messagingSenderId: "245882393423",
-  appId: "1:245882393423:web:6a43dffd63214080686b3a"
+  apiKey: "AIzaSyCAJPOCOh0lEEMMTwN6RyzK4fx_xlW6HWw",
+  authDomain: "throwmetrix.firebaseapp.com",
+  databaseURL: "https://throwmetrix-default-rtdb.firebaseio.com", // Optional (if using Realtime Database)
+  projectId: "throwmetrix",
+  storageBucket: "144864864770",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "1:144864864770:web:6e3397de73c34662b7d51b",
 };
 
 let app;
 let auth;
 let database;
+let firestore;
 let storage;
 
 if (getApps().length === 0) {
   app = initializeApp(firebaseConfig);
   auth = initializeAuth(app, {
-    persistence: getReactNativePersistence(ReactNativeAsyncStorage)
+    persistence: getReactNativePersistence(ReactNativeAsyncStorage),
   });
   database = getDatabase(app);
-  storage = getStorage(app); // Initialize Firebase Storage
+  firestore = getFirestore(app);
+  storage = getStorage(app);
 } else {
   app = getApp();
   auth = getAuth(app);
   database = getDatabase(app);
-  storage = getStorage(app); // Get storage if app is already initialized
+  firestore = getFirestore(app);
+  storage = getStorage(app);
 }
 
-export { app, auth, database, storage };
+export { app, auth, database, firestore, storage };
