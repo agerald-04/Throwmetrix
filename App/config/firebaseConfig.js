@@ -17,8 +17,8 @@ const firebaseConfig = {
   authDomain: "throwmetrix.firebaseapp.com",
   databaseURL: "https://throwmetrix-default-rtdb.firebaseio.com", // Optional (if using Realtime Database)
   projectId: "throwmetrix",
-  storageBucket: "144864864770",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  storageBucket: "throwmetrix.firebasestorage.app",
+  messagingSenderId: "144864864770",
   appId: "1:144864864770:web:6e3397de73c34662b7d51b",
 };
 

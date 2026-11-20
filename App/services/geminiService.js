@@ -22,7 +22,7 @@ export const analyzeThrowTechnique = async (base64Data, mimeType = "video/mp4") 
     const prompt = `Analyze this throw for technique and power. Identify if it's a discus, shot put, or javelin throw. Provide 3 bulleted coaching cues for improvement. Keep the response under 100 words.`;
 
     const result = await genAI.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.8-flash",
       contents: [
         {
           role: "user",

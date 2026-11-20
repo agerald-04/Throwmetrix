@@ -97,7 +97,10 @@ const AnalysisScreen = ({ navigation, route }) => {
       const fileName = `throws/${auth.currentUser.uid}/${Date.now()}.mp4`;
       const sRef = storageRef(storage, fileName);
       
-      await uploadBytes(sRef, blob);
+      await uploadBytes(sRef, blob, { contentType: 'video/mp4' });
+      if (typeof blob.close === 'function') {
+        blob.close();
+      }
       const downloadURL = await getDownloadURL(sRef);
 
       // 2. Save to Database
