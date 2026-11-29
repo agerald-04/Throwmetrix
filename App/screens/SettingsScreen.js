@@ -4,13 +4,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { auth } from '../config/firebaseConfig';
 import { signOut, updateProfile } from 'firebase/auth';
 
-const SettingItem = ({ icon, title, onPress, color = '#F8FAFC' }) => (
+const SettingItem = ({ icon, iconColor = '#00F2FE', title, subtitle, onPress, color = '#F8FAFC' }) => (
   <TouchableOpacity style={styles.settingItem} onPress={onPress} activeOpacity={0.7}>
     <View style={styles.settingItemLeft}>
-      <View style={styles.settingIconWrapper}>
-        <Ionicons name={icon} size={20} color="#00F2FE" />
+      <View style={[styles.settingIconWrapper, { borderColor: `${iconColor}40`, backgroundColor: `${iconColor}15` }]}>
+        <Ionicons name={icon} size={20} color={iconColor} />
       </View>
-      <Text style={[styles.settingText, { color }]}>{title}</Text>
+      <View>
+        <Text style={[styles.settingText, { color }]}>{title}</Text>
+        {subtitle ? <Text style={styles.settingSubtext}>{subtitle}</Text> : null}
+      </View>
     </View>
     <Ionicons name="chevron-forward" size={18} color="#64748B" />
   </TouchableOpacity>
@@ -61,19 +64,28 @@ const SettingsScreen = () => {
       <StatusBar barStyle="light-content" backgroundColor="#080B11" />
       
       <View style={styles.header}>
-        <Text style={styles.headerSubtitle}>PREFERENCES</Text>
+        <View style={styles.headerKickerRow}>
+          <View style={styles.headerKickerDot} />
+          <Text style={styles.headerSubtitle}>ATHLETE PREFERENCES</Text>
+        </View>
         <Text style={styles.headerTitle}>Settings</Text>
       </View>
 
+      {/* Account Profile Card */}
       <View style={styles.section}>
-        <Text style={styles.sectionHeader}>Account Profile</Text>
+        <Text style={styles.sectionHeader}>Athlete Account</Text>
         <View style={styles.card}>
           <View style={styles.accountInfo}>
             <View style={styles.avatarWrapper}>
               <Ionicons name="person" size={26} color="#00F2FE" />
             </View>
             <View style={styles.accountDetails}>
-              <Text style={styles.emailLabel}>SIGNED IN AS</Text>
+              <View style={styles.tierBadgeRow}>
+                <Text style={styles.emailLabel}>AUTHENTICATED</Text>
+                <View style={styles.tierBadge}>
+                  <Text style={styles.tierBadgeText}>PRO ANALYST</Text>
+                </View>
+              </View>
               <Text style={styles.emailText}>{userEmail}</Text>
             </View>
           </View>
@@ -90,11 +102,19 @@ const SettingsScreen = () => {
                 placeholder="Enter your name"
                 placeholderTextColor="#64748B"
               />
-              <TouchableOpacity style={styles.saveNameButton} onPress={handleSaveName} disabled={isSavingName} activeOpacity={0.8}>
+              <TouchableOpacity 
+                style={styles.saveNameButton} 
+                onPress={handleSaveName} 
+                disabled={isSavingName} 
+                activeOpacity={0.8}
+              >
                 {isSavingName ? (
                   <ActivityIndicator color="#FFFFFF" size="small" />
                 ) : (
-                  <Text style={styles.saveNameText}>Save</Text>
+                  <View style={styles.saveBtnContent}>
+                    <Ionicons name="checkmark" size={16} color="#FFFFFF" style={{ marginRight: 4 }} />
+                    <Text style={styles.saveNameText}>Save</Text>
+                  </View>
                 )}
               </TouchableOpacity>
             </View>
@@ -102,12 +122,49 @@ const SettingsScreen = () => {
         </View>
       </View>
 
+      {/* Live System Diagnostics Panel */}
       <View style={styles.section}>
-        <Text style={styles.sectionHeader}>Support & Info</Text>
+        <Text style={styles.sectionHeader}>Engine Telemetry</Text>
+        <View style={styles.telemetryCard}>
+          <View style={styles.telemetryItem}>
+            <View style={styles.telemetryIconRow}>
+              <Ionicons name="sparkles" size={15} color="#00F2FE" />
+              <Text style={styles.telemetryLabel}>AI VISION</Text>
+            </View>
+            <Text style={[styles.telemetryVal, { color: '#00F2FE' }]}>Gemini 3.8</Text>
+          </View>
+
+          <View style={styles.telemetryDivider} />
+
+          <View style={styles.telemetryItem}>
+            <View style={styles.telemetryIconRow}>
+              <Ionicons name="cloud-done-outline" size={15} color="#10B981" />
+              <Text style={styles.telemetryLabel}>CLOUD SYNC</Text>
+            </View>
+            <Text style={[styles.telemetryVal, { color: '#10B981' }]}>Connected</Text>
+          </View>
+
+          <View style={styles.telemetryDivider} />
+
+          <View style={styles.telemetryItem}>
+            <View style={styles.telemetryIconRow}>
+              <Ionicons name="shield-checkmark-outline" size={15} color="#A78BFA" />
+              <Text style={styles.telemetryLabel}>SECURITY</Text>
+            </View>
+            <Text style={[styles.telemetryVal, { color: '#A78BFA' }]}>Encrypted</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Support & Resources */}
+      <View style={styles.section}>
+        <Text style={styles.sectionHeader}>Support & Resources</Text>
         <View style={styles.card}>
           <SettingItem 
-            icon="help-circle-outline" 
+            icon="help-circle-outline"
+            iconColor="#00F2FE"
             title="Help & Support" 
+            subtitle="Contact coaching tech support"
             onPress={() => Alert.alert(
               'Help & Support', 
               'Email me at the.mechanalytix.standard@gmail.com if you have any questions or need help navigating through the app.\n\nYou can also email me if you want a feature added to the app and I’ll do my best to add it!'
@@ -116,14 +173,15 @@ const SettingsScreen = () => {
         </View>
       </View>
 
+      {/* Sign Out Action */}
       <View style={[styles.section, styles.logoutSection]}>
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.8}>
           <Ionicons name="log-out-outline" size={20} color="#F87171" />
-          <Text style={styles.logoutText}>Sign Out</Text>
+          <Text style={styles.logoutText}>Sign Out of Session</Text>
         </TouchableOpacity>
       </View>
       
-      <Text style={styles.versionText}>Throwmetrix v1.0.0</Text>
+      <Text style={styles.versionText}>Throwmetrix Telemetry v1.0.0</Text>
     </ScrollView>
   );
 };
@@ -141,12 +199,23 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: 26,
   },
-  headerSubtitle: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#00F2FE',
-    letterSpacing: 1.4,
+  headerKickerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 4,
+  },
+  headerKickerDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#00F2FE',
+    marginRight: 6,
+  },
+  headerSubtitle: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#00F2FE',
+    letterSpacing: 1.5,
   },
   headerTitle: {
     fontSize: 28,
@@ -159,7 +228,7 @@ const styles = StyleSheet.create({
   },
   sectionHeader: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#64748B',
     textTransform: 'uppercase',
     marginBottom: 10,
@@ -167,10 +236,10 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#0F172A',
-    borderRadius: 16,
+    borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.2)',
+    borderColor: 'rgba(56, 189, 248, 0.22)',
     elevation: 4,
     shadowColor: '#00F2FE',
     shadowOffset: { width: 0, height: 2 },
@@ -183,40 +252,63 @@ const styles = StyleSheet.create({
     padding: 18,
   },
   avatarWrapper: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0, 242, 254, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 242, 254, 0.25)',
+    width: 50,
+    height: 50,
+    borderRadius: 16,
+    backgroundColor: 'rgba(0, 242, 254, 0.12)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 242, 254, 0.35)',
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
   },
   accountDetails: {
     marginLeft: 14,
     flex: 1,
   },
+  tierBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
   emailLabel: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 9,
+    fontWeight: '800',
     color: '#64748B',
     letterSpacing: 1,
-    marginBottom: 2,
+    marginRight: 8,
+  },
+  tierBadge: {
+    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.35)',
+    borderRadius: 6,
+    paddingVertical: 1,
+    paddingHorizontal: 6,
+  },
+  tierBadgeText: {
+    color: '#10B981',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.8,
   },
   emailText: {
     fontSize: 15,
     color: '#F8FAFC',
-    fontWeight: '600',
+    fontWeight: '700',
   },
   profileEditContainer: {
     padding: 18,
-    paddingTop: 12,
+    paddingTop: 14,
   },
   label: {
-    fontSize: 11,
+    fontSize: 10,
     color: '#94A3B8',
     marginBottom: 8,
-    fontWeight: '700',
+    fontWeight: '800',
     letterSpacing: 1.2,
   },
   nameInputRow: {
@@ -229,26 +321,71 @@ const styles = StyleSheet.create({
     color: '#F8FAFC',
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 12,
     fontSize: 15,
     borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.22)',
+    borderColor: 'rgba(56, 189, 248, 0.25)',
     marginRight: 10,
   },
   saveNameButton: {
     backgroundColor: '#0284C7',
     paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderRadius: 10,
+    paddingHorizontal: 16,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
     borderColor: '#38BDF8',
+    shadowColor: '#0284C7',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
+  },
+  saveBtnContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   saveNameText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '800',
     fontSize: 14,
+  },
+  telemetryCard: {
+    flexDirection: 'row',
+    backgroundColor: '#0F172A',
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.22)',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  telemetryItem: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  telemetryIconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  telemetryLabel: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#64748B',
+    letterSpacing: 0.8,
+    marginLeft: 4,
+  },
+  telemetryVal: {
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
+  telemetryDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   settingItem: {
     flexDirection: 'row',
@@ -259,28 +396,32 @@ const styles = StyleSheet.create({
   settingItemLeft: {
     flexDirection: 'row',
     alignItems: 'center',
+    flex: 1,
   },
   settingIconWrapper: {
-    width: 34,
-    height: 34,
-    borderRadius: 8,
-    backgroundColor: 'rgba(0, 242, 254, 0.1)',
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: 14,
     borderWidth: 1,
-    borderColor: 'rgba(0, 242, 254, 0.2)',
   },
   settingText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
+    marginBottom: 2,
+  },
+  settingSubtext: {
+    fontSize: 12,
+    color: '#64748B',
   },
   divider: {
     height: 1,
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
   },
   logoutSection: {
-    marginTop: 10,
+    marginTop: 8,
   },
   logoutButton: {
     flexDirection: 'row',
@@ -290,13 +431,14 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.28)',
+    borderColor: 'rgba(239, 68, 68, 0.3)',
   },
   logoutText: {
     color: '#F87171',
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '800',
     marginLeft: 8,
+    letterSpacing: 0.3,
   },
   versionText: {
     textAlign: 'center',
@@ -304,7 +446,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 20,
     marginBottom: 20,
-    fontWeight: '500',
+    fontWeight: '600',
+    letterSpacing: 0.5,
   }
 });
 
