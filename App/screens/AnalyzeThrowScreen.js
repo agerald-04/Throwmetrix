@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Modal,
   TextInput,
+  StatusBar,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { VideoView, useVideoPlayer } from "expo-video";
@@ -128,43 +129,46 @@ const AnalysisScreen = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#080B11" />
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#FFF3CE" />
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+          <Ionicons name="arrow-back" size={24} color="#00F2FE" />
           <Text style={styles.headerTitle}>Analyze Throw</Text>
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.videoContainer}>
           <VideoView style={styles.video} player={player} allowsFullscreen contentFit="contain" />
         </View>
 
         {status === "not_started" && (
-          <TouchableOpacity style={styles.analyzeButton} onPress={handleAnalyze}>
-            <Ionicons name="sparkles" size={24} color="#FFF3CE" style={{ marginRight: 10 }} />
-            <Text style={styles.buttonText}>Start AI Analysis</Text>
+          <TouchableOpacity style={styles.analyzeButton} onPress={handleAnalyze} activeOpacity={0.85}>
+            <Ionicons name="sparkles" size={22} color="#00F2FE" style={{ marginRight: 10 }} />
+            <Text style={styles.buttonText}>Run AI Technique Analysis</Text>
           </TouchableOpacity>
         )}
 
         {status === "in_progress" && (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#D87F00" />
-            <Text style={styles.loadingText}>Gemini is analyzing your technique...</Text>
+            <ActivityIndicator size="large" color="#00F2FE" />
+            <Text style={styles.loadingText}>Gemini AI is analyzing biomechanics & power...</Text>
           </View>
         )}
 
         {status === "completed" && feedback && (
           <View style={styles.feedbackCard}>
             <View style={styles.feedbackHeader}>
-              <Ionicons name="analytics" size={24} color="#D87F00" />
-              <Text style={styles.feedbackTitle}>AI Feedback</Text>
+              <View style={styles.feedbackIconBadge}>
+                <Ionicons name="analytics" size={20} color="#00F2FE" />
+              </View>
+              <Text style={styles.feedbackTitle}>AI Coaching Cues</Text>
             </View>
             <Text style={styles.feedbackText}>{feedback}</Text>
             
-            <TouchableOpacity style={styles.saveButton} onPress={() => setModalVisible(true)}>
-              <Ionicons name="save-outline" size={20} color="#FFF3CE" style={{ marginRight: 8 }} />
-              <Text style={styles.buttonText}>Save to Folder</Text>
+            <TouchableOpacity style={styles.saveButton} onPress={() => setModalVisible(true)} activeOpacity={0.85}>
+              <Ionicons name="save-outline" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+              <Text style={styles.saveButtonText}>Save to Logs</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -179,21 +183,22 @@ const AnalysisScreen = ({ navigation, route }) => {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Save Throw</Text>
+            <Text style={styles.modalTitle}>Save Throw Log</Text>
             
-            <Text style={styles.label}>Name your throw</Text>
+            <Text style={styles.label}>THROW NAME</Text>
             <TextInput
               style={styles.input}
-              placeholder="e.g. PR Attempt, Bad Release..."
-              placeholderTextColor="#9CA3AF"
+              placeholder="e.g. PR Attempt, High Release Drill"
+              placeholderTextColor="#475569"
               value={videoName}
               onChangeText={setVideoName}
             />
 
-            <Text style={styles.label}>Folder (Auto-detected)</Text>
+            <Text style={styles.label}>DISCIPLINE CATEGORY</Text>
             <View style={styles.folderSelection}>
               <View style={[styles.folderOption, styles.folderOptionSelected, { width: '100%' }]}>
-                <Text style={[styles.folderOptionText, styles.folderOptionTextSelected, { fontSize: 18 }]}>
+                <Ionicons name="folder" size={18} color="#00F2FE" style={{ marginRight: 8 }} />
+                <Text style={styles.folderOptionTextSelected}>
                   {selectedFolder}
                 </Text>
               </View>
@@ -214,7 +219,7 @@ const AnalysisScreen = ({ navigation, route }) => {
                 disabled={isSaving}
               >
                 {isSaving ? (
-                  <ActivityIndicator size="small" color="#FFF3CE" />
+                  <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <Text style={styles.confirmButtonText}>Confirm Save</Text>
                 )}
@@ -228,162 +233,203 @@ const AnalysisScreen = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#120A2C' },
+  container: { flex: 1, backgroundColor: '#080B11' },
   header: {
-    padding: 20,
-    paddingTop: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#201140',
+    backgroundColor: '#0F172A',
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.2)',
     elevation: 8,
-    shadowColor: '#00FFFF',
+    shadowColor: '#00F2FE',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
   },
   backButton: { flexDirection: 'row', alignItems: 'center' },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#FFF3CE',
-    marginLeft: 15,
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#F8FAFC',
+    marginLeft: 14,
+    letterSpacing: 0.3,
   },
   content: { padding: 20, paddingBottom: 40 },
   videoContainer: {
     width: "100%", 
-    height: 250, 
-    borderRadius: 15, 
+    height: 260, 
+    borderRadius: 16, 
     backgroundColor: '#000',
     overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: 'rgba(216, 127, 0, 0.5)',
-    elevation: 10,
-    shadowColor: '#D87F00',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
+    borderWidth: 1.5,
+    borderColor: 'rgba(56, 189, 248, 0.35)',
+    elevation: 8,
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
   },
   video: { width: "100%", height: "100%" },
   analyzeButton: { 
-    backgroundColor: '#D87F00', 
+    backgroundColor: '#0284C7', 
     padding: 18, 
-    borderRadius: 12, 
+    borderRadius: 14, 
     alignItems: "center", 
-    marginTop: 30,
+    marginTop: 26,
     flexDirection: 'row',
     justifyContent: 'center',
-    elevation: 8,
-    shadowColor: '#FFA500',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 6,
-  },
-  buttonText: { color: '#FFF3CE', fontSize: 18, fontWeight: "bold" },
-  loadingContainer: { marginTop: 40, alignItems: "center" },
-  loadingText: { marginTop: 15, fontSize: 16, color: '#D87F00', fontWeight: 'bold' },
-  feedbackCard: { 
-    marginTop: 30, 
-    padding: 20, 
-    backgroundColor: 'rgba(40, 20, 80, 0.7)', 
-    borderRadius: 15,
     borderWidth: 1,
-    borderColor: 'rgba(100, 200, 255, 0.2)',
+    borderColor: '#38BDF8',
+    elevation: 8,
+    shadowColor: '#0284C7',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.45,
+    shadowRadius: 10,
+  },
+  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: "800", letterSpacing: 0.3 },
+  loadingContainer: { 
+    marginTop: 40, 
+    alignItems: "center",
+    backgroundColor: '#0F172A',
+    padding: 24,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.2)',
+  },
+  loadingText: { 
+    marginTop: 15, 
+    fontSize: 15, 
+    color: '#00F2FE', 
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  feedbackCard: { 
+    marginTop: 26, 
+    padding: 22, 
+    backgroundColor: '#0F172A', 
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.25)',
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 6,
   },
   feedbackHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 15,
+    marginBottom: 16,
+  },
+  feedbackIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: 'rgba(0, 242, 254, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 242, 254, 0.25)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
   },
   feedbackTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#D87F00',
-    marginLeft: 10,
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#F8FAFC',
   },
-  feedbackText: { color: '#FFF3CE', fontSize: 16, lineHeight: 24 },
+  feedbackText: { 
+    color: '#E2E8F0', 
+    fontSize: 15, 
+    lineHeight: 24,
+  },
   saveButton: {
-    backgroundColor: '#201140',
+    backgroundColor: '#0284C7',
     marginTop: 20,
     padding: 15,
-    borderRadius: 10,
+    borderRadius: 12,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#D87F00',
+    borderColor: '#38BDF8',
+  },
+  saveButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
   },
   // Modal Styles
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: 'rgba(0,0,0,0.85)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
   modalContent: {
     width: '100%',
-    backgroundColor: '#201140',
+    maxWidth: 400,
+    backgroundColor: '#0F172A',
     borderRadius: 20,
-    padding: 25,
+    padding: 24,
     borderWidth: 1,
-    borderColor: 'rgba(100, 200, 255, 0.3)',
+    borderColor: 'rgba(56, 189, 248, 0.25)',
     elevation: 20,
-    shadowColor: '#00FFFF',
+    shadowColor: '#00F2FE',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.5,
-    shadowRadius: 15,
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
   },
   modalTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#D87F00',
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#F8FAFC',
     marginBottom: 20,
     textAlign: 'center',
   },
   label: {
-    fontSize: 16,
-    color: '#FFF3CE',
+    fontSize: 11,
+    color: '#94A3B8',
     marginBottom: 8,
-    fontWeight: 'bold',
+    fontWeight: '700',
+    letterSpacing: 1.2,
   },
   input: {
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    color: '#FFF3CE',
-    padding: 15,
-    borderRadius: 10,
-    fontSize: 16,
+    backgroundColor: 'rgba(8, 11, 17, 0.85)',
+    color: '#F8FAFC',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 12,
+    fontSize: 15,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: 'rgba(56, 189, 248, 0.22)',
   },
   folderSelection: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginBottom: 30,
+    marginBottom: 26,
   },
   folderOption: {
-    width: '48%',
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 10,
+    flexDirection: 'row',
+    backgroundColor: 'rgba(8, 11, 17, 0.85)',
+    padding: 14,
+    borderRadius: 12,
     alignItems: 'center',
+    justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(56, 189, 248, 0.2)',
   },
   folderOptionSelected: {
-    backgroundColor: 'rgba(216, 127, 0, 0.2)',
-    borderColor: '#D87F00',
-  },
-  folderOptionText: {
-    color: '#9CA3AF',
-    fontWeight: 'bold',
+    backgroundColor: 'rgba(0, 242, 254, 0.08)',
+    borderColor: 'rgba(0, 242, 254, 0.4)',
   },
   folderOptionTextSelected: {
-    color: '#D87F00',
+    color: '#00F2FE',
+    fontWeight: '700',
+    fontSize: 16,
   },
   modalActions: {
     flexDirection: 'row',
@@ -391,31 +437,33 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     flex: 1,
-    padding: 15,
-    borderRadius: 10,
+    padding: 14,
+    borderRadius: 12,
     backgroundColor: 'transparent',
     alignItems: 'center',
     marginRight: 10,
     borderWidth: 1,
-    borderColor: '#FF6347',
+    borderColor: 'rgba(239, 68, 68, 0.4)',
   },
   cancelButtonText: {
-    color: '#FF6347',
-    fontWeight: 'bold',
-    fontSize: 16,
+    color: '#F87171',
+    fontWeight: '700',
+    fontSize: 15,
   },
   confirmButton: {
     flex: 1,
-    padding: 15,
-    borderRadius: 10,
-    backgroundColor: '#D87F00',
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: '#0284C7',
     alignItems: 'center',
     marginLeft: 10,
+    borderWidth: 1,
+    borderColor: '#38BDF8',
   },
   confirmButtonText: {
-    color: '#FFF3CE',
-    fontWeight: 'bold',
-    fontSize: 16,
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 15,
   },
 });
 

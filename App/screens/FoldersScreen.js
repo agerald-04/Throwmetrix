@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ScrollView, ActivityIndicator, Image, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ScrollView, ActivityIndicator, Image, Alert, StatusBar } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { auth, database, storage } from '../config/firebaseConfig';
@@ -7,7 +7,6 @@ import { ref, onValue, remove } from 'firebase/database';
 import { ref as storageRef, deleteObject } from 'firebase/storage';
 
 const VideoItem = ({ uri, style }) => {
-  // Use a fallback empty string to prevent undefined source issues which might crash the JSI constructor
   const player = useVideoPlayer(uri || "", (player) => {
     if (uri) {
       player.loop = true;
@@ -33,10 +32,10 @@ const FoldersScreen = () => {
   const [loading, setLoading] = useState(false);
 
   const folders = [
-    { name: 'Discus', icon: require('../assets/disc.jpg'), color: '#D87F00' },
-    { name: 'Shotput', icon: require('../assets/shot.jpg'), color: '#FFA500' }, 
-    { name: 'Javelin', icon: require('../assets/jav.jpg'), color: '#FFF3CE' }, 
-    { name: 'Uncategorized', icon: 'folder-open-outline', color: '#9CA3AF' }
+    { name: 'Discus', icon: require('../assets/disc.jpg'), color: '#00F2FE' },
+    { name: 'Shotput', icon: require('../assets/shot.jpg'), color: '#38BDF8' }, 
+    { name: 'Javelin', icon: require('../assets/jav.jpg'), color: '#818CF8' }, 
+    { name: 'Uncategorized', icon: 'folder-open-outline', color: '#94A3B8' }
   ];
 
   useEffect(() => {
@@ -105,13 +104,17 @@ const FoldersScreen = () => {
       key={folder.name} 
       style={styles.folderCard} 
       onPress={() => setSelectedFolder(folder.name)}
+      activeOpacity={0.8}
     >
-      {typeof folder.icon === 'string' ? (
-        <Ionicons name={folder.icon} size={40} color={folder.color} />
-      ) : (
-        <Image source={folder.icon} style={styles.folderImage} />
-      )}
+      <View style={styles.folderIconContainer}>
+        {typeof folder.icon === 'string' ? (
+          <Ionicons name={folder.icon} size={36} color={folder.color} />
+        ) : (
+          <Image source={folder.icon} style={styles.folderImage} />
+        )}
+      </View>
       <Text style={styles.folderName}>{folder.name}</Text>
+      <Text style={styles.folderSubtitle}>View discipline logs</Text>
     </TouchableOpacity>
   );
 
@@ -124,10 +127,11 @@ const FoldersScreen = () => {
             {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'Just now'}
           </Text>
         </View>
-        <TouchableOpacity onPress={() => handleDelete(item)} style={styles.deleteButton}>
-          <Ionicons name="trash-outline" size={24} color="#FF6347" />
+        <TouchableOpacity onPress={() => handleDelete(item)} style={styles.deleteButton} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Ionicons name="trash-outline" size={20} color="#F87171" />
         </TouchableOpacity>
       </View>
+
       {item.mediaURL && (
         <View style={styles.mediaContainer}>
           {item.mimeType && item.mimeType.startsWith('video') ? (
@@ -137,30 +141,44 @@ const FoldersScreen = () => {
           )}
         </View>
       )}
-      <Text style={styles.throwAnalysis}>{item.analysis || "No analysis available."}</Text>
+
+      {item.analysis ? (
+        <View style={styles.analysisContainer}>
+          <View style={styles.analysisHeaderRow}>
+            <Ionicons name="analytics" size={16} color="#00F2FE" style={{ marginRight: 6 }} />
+            <Text style={styles.analysisHeaderTitle}>Coaching Feedback</Text>
+          </View>
+          <Text style={styles.throwAnalysis}>{item.analysis}</Text>
+        </View>
+      ) : null}
     </View>
   );
 
   if (selectedFolder) {
     return (
       <View style={styles.container}>
+        <StatusBar barStyle="light-content" backgroundColor="#080B11" />
         <View style={styles.header}> 
-          <TouchableOpacity onPress={() => setSelectedFolder(null)} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color="#FFF3CE" />
+          <TouchableOpacity onPress={() => setSelectedFolder(null)} style={styles.backButton} activeOpacity={0.7}>
+            <Ionicons name="arrow-back" size={24} color="#00F2FE" />
             <Text style={styles.headerTitle}>{selectedFolder} Throws</Text>
           </TouchableOpacity>
         </View>
 
         {loading ? (
-          <ActivityIndicator size="large" color="#D87F00" style={{ marginTop: 20 }} />
+          <ActivityIndicator size="large" color="#00F2FE" style={{ marginTop: 40 }} />
         ) : (
           <FlatList
             data={folderData}
             renderItem={renderThrowItem}
             keyExtractor={item => item.id}
             contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
             ListEmptyComponent={
-              <Text style={styles.emptyText}>No throws saved in this folder yet.</Text>
+              <View style={styles.emptyContainer}>
+                <Ionicons name="folder-open-outline" size={48} color="#475569" style={{ marginBottom: 12 }} />
+                <Text style={styles.emptyText}>No throws saved in {selectedFolder} yet.</Text>
+              </View>
             }
           />
         )}
@@ -169,8 +187,13 @@ const FoldersScreen = () => {
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 20 }}>
-      <Text style={styles.screenTitle}>My Throw Logs</Text>
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <StatusBar barStyle="light-content" backgroundColor="#080B11" />
+      <View style={styles.screenHeader}>
+        <Text style={styles.screenSubtitle}>CATEGORIES</Text>
+        <Text style={styles.screenTitle}>Throw Folders</Text>
+      </View>
+      
       <View style={styles.foldersGrid}>
         {folders.map(renderFolder)}
       </View>
@@ -179,122 +202,192 @@ const FoldersScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#120A2C' },
+  container: { flex: 1, backgroundColor: '#080B11' },
+  scrollContent: { paddingBottom: 30 },
+  screenHeader: {
+    paddingHorizontal: 20,
+    paddingTop: 60,
+    marginBottom: 20,
+  },
+  screenSubtitle: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#00F2FE',
+    letterSpacing: 1.4,
+    marginBottom: 4,
+  },
   screenTitle: {
-    fontSize: 30,
-    fontWeight: 'bold',
-    color: '#FFF3CE',
-    margin: 20,
-    marginTop: 70,
-    textShadowColor: 'rgba(255, 165, 0, 0.7)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 5,
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#F8FAFC',
+    letterSpacing: 0.3,
   },
   foldersGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-around',
-    paddingHorizontal: 10,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
   },
   folderCard: {
-    width: '45%',
-    backgroundColor: 'rgba(40, 20, 80, 0.6)',
-    padding: 20,
+    width: '48%',
+    backgroundColor: '#0F172A',
+    paddingVertical: 22,
+    paddingHorizontal: 14,
     borderRadius: 18,
     alignItems: 'center',
-    marginBottom: 20,
-    elevation: 8,
-    shadowColor: '#00FFFF',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    marginBottom: 16,
+    elevation: 4,
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
     shadowRadius: 6,
     borderWidth: 1, 
-    borderColor: 'rgba(100, 200, 255, 0.2)',
+    borderColor: 'rgba(56, 189, 248, 0.2)',
+  },
+  folderIconContainer: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: 'rgba(8, 11, 17, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+    borderWidth: 1.5,
+    borderColor: 'rgba(56, 189, 248, 0.3)',
+    overflow: 'hidden',
   },
   folderImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 2,
-    borderColor: '#D87F00',
+    width: '100%',
+    height: '100%',
   },
   folderName: {
-    marginTop: 10,
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#FFF3CE',
-    textAlign: 'center'
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#F8FAFC',
+    textAlign: 'center',
+    marginBottom: 2,
+  },
+  folderSubtitle: {
+    fontSize: 11,
+    color: '#64748B',
+    textAlign: 'center',
   },
   header: {
-    padding: 20,
-    paddingTop: 60,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    paddingTop: 54,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#201140',
-    elevation: 12,
-    shadowColor: '#00FFFF',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
+    backgroundColor: '#0F172A',
+    elevation: 8,
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
     shadowRadius: 8,
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
-    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.2)',
+    marginBottom: 16,
   },
   backButton: { flexDirection: 'row', alignItems: 'center' },
   headerTitle: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#FFF3CE',
-    marginLeft: 15,
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#F8FAFC',
+    marginLeft: 14,
+    letterSpacing: 0.3,
   },
-  listContent: { paddingHorizontal: 20, paddingBottom: 20 },
+  listContent: { paddingHorizontal: 16, paddingBottom: 24 },
   throwItem: {
-    backgroundColor: 'rgba(40, 20, 80, 0.8)',
-    padding: 20,
-    borderRadius: 15,
-    marginBottom: 15,
-    borderLeftWidth: 8,
-    borderLeftColor: '#D87F00',
-    elevation: 10,
+    backgroundColor: '#0F172A',
+    padding: 18,
+    borderRadius: 16,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.2)',
+    borderLeftWidth: 4,
+    borderLeftColor: '#00F2FE',
+    elevation: 6,
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
   },
   itemHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   titleContainer: {
     flex: 1,
+    marginRight: 10,
   },
   throwName: { 
-    fontSize: 20, 
-    fontWeight: 'bold', 
-    color: '#FFF3CE',
+    fontSize: 18, 
+    fontWeight: '800', 
+    color: '#F8FAFC',
     marginBottom: 4,
   },
-  throwDate: { fontSize: 14, color: '#E0E0E0', fontStyle: 'italic' },
-  throwAnalysis: {
-    fontSize: 17,
-    color: '#FFF3CE',
-    lineHeight: 26,
-    marginTop: 10,
+  throwDate: { 
+    fontSize: 12, 
+    color: '#64748B',
+    fontWeight: '500',
   },
-  emptyText: {
-    textAlign: 'center',
-    fontSize: 18,
-    color: '#9CA3AF',
-    marginTop: 40,
-    fontStyle: 'italic',
+  deleteButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 8,
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.25)',
   },
   mediaContainer: {
     width: '100%',
-    height: 250,
-    backgroundColor: 'rgba(0,0,0,0.8)',
-    borderRadius: 10,
-    marginBottom: 15,
+    height: 240,
+    backgroundColor: '#000',
+    borderRadius: 12,
+    marginBottom: 14,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.25)',
   },
   media: { width: '100%', height: '100%' },
+  analysisContainer: {
+    backgroundColor: 'rgba(8, 11, 17, 0.7)',
+    borderRadius: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.15)',
+  },
+  analysisHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  analysisHeaderTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#00F2FE',
+    letterSpacing: 0.6,
+  },
+  throwAnalysis: {
+    fontSize: 14,
+    color: '#CBD5E1',
+    lineHeight: 22,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    paddingVertical: 50,
+  },
+  emptyText: {
+    textAlign: 'center',
+    fontSize: 15,
+    color: '#64748B',
+  },
 });
 
 export default FoldersScreen;

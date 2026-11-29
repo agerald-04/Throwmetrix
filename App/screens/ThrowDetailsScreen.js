@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
+  StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { VideoView, useVideoPlayer } from 'expo-video';
@@ -26,22 +27,30 @@ const ThrowDetailsScreen = ({ navigation, route }) => {
   if (!throwData) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text style={styles.errorText}>No data found for this throw.</Text>
+        <StatusBar barStyle="light-content" backgroundColor="#080B11" />
+        <View style={styles.emptyContainer}>
+          <Ionicons name="alert-circle-outline" size={48} color="#64748B" />
+          <Text style={styles.errorText}>No throw data found.</Text>
+          <TouchableOpacity style={styles.backBtnSimple} onPress={() => navigation.goBack()}>
+            <Text style={styles.backBtnText}>Go Back</Text>
+          </TouchableOpacity>
+        </View>
       </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor="#080B11" />
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#FFF3CE" />
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+          <Ionicons name="arrow-back" size={24} color="#00F2FE" />
           <Text style={styles.headerTitle}>Throw Details</Text>
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Video Player Section */}
         <View style={styles.videoContainer}>
           <VideoView 
@@ -55,28 +64,45 @@ const ThrowDetailsScreen = ({ navigation, route }) => {
         {/* Info Card */}
         <View style={styles.infoCard}>
           <View style={styles.infoRow}>
-            <Ionicons name="pricetag-outline" size={20} color="#D87F00" />
-            <Text style={styles.throwName}>{throwData.name || 'Unnamed Throw'}</Text>
+            <View style={styles.iconWrapper}>
+              <Ionicons name="pricetag-outline" size={18} color="#00F2FE" />
+            </View>
+            <View style={styles.infoTextGroup}>
+              <Text style={styles.infoLabel}>THROW NAME</Text>
+              <Text style={styles.throwName}>{throwData.name || 'Unnamed Throw'}</Text>
+            </View>
           </View>
           
-          <View style={styles.infoRow}>
-            <Ionicons name="folder-outline" size={20} color="#D87F00" />
-            <Text style={styles.folderText}>Folder: {throwData.folder}</Text>
-          </View>
+          <View style={styles.divider} />
 
-          <View style={styles.infoRow}>
-            <Ionicons name="calendar-outline" size={20} color="#D87F00" />
-            <Text style={styles.dateText}>
-              {throwData.createdAt ? new Date(throwData.createdAt).toLocaleDateString() : 'Unknown Date'}
-            </Text>
+          <View style={styles.metaRow}>
+            <View style={styles.metaCol}>
+              <Text style={styles.infoLabel}>DISCIPLINE</Text>
+              <View style={styles.folderPill}>
+                <Ionicons name="folder-outline" size={14} color="#00F2FE" style={{ marginRight: 6 }} />
+                <Text style={styles.folderText}>{throwData.folder}</Text>
+              </View>
+            </View>
+
+            <View style={styles.metaCol}>
+              <Text style={styles.infoLabel}>DATE LOGGED</Text>
+              <View style={styles.dateRow}>
+                <Ionicons name="calendar-outline" size={14} color="#94A3B8" style={{ marginRight: 6 }} />
+                <Text style={styles.dateText}>
+                  {throwData.createdAt ? new Date(throwData.createdAt).toLocaleDateString() : 'Unknown Date'}
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
 
         {/* AI Analysis Section */}
         <View style={styles.feedbackCard}>
           <View style={styles.feedbackHeader}>
-            <Ionicons name="analytics" size={24} color="#D87F00" />
-            <Text style={styles.feedbackTitle}>AI Feedback</Text>
+            <View style={styles.feedbackIconBadge}>
+              <Ionicons name="analytics" size={20} color="#00F2FE" />
+            </View>
+            <Text style={styles.feedbackTitle}>AI Coaching Cues</Text>
           </View>
           <Text style={styles.feedbackText}>{throwData.analysis || "No analysis available for this throw."}</Text>
         </View>
@@ -88,31 +114,58 @@ const ThrowDetailsScreen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#120A2C',
+    backgroundColor: '#080B11',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 30,
+  },
+  errorText: {
+    color: '#94A3B8',
+    fontSize: 16,
+    marginTop: 12,
+    marginBottom: 20,
+  },
+  backBtnSimple: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    backgroundColor: '#0F172A',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.3)',
+  },
+  backBtnText: {
+    color: '#00F2FE',
+    fontWeight: '700',
   },
   header: {
-    padding: 20,
-    paddingTop: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#201140',
+    backgroundColor: '#0F172A',
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.2)',
     elevation: 8,
-    shadowColor: '#00FFFF',
+    shadowColor: '#00F2FE',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
   },
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#FFF3CE',
-    marginLeft: 15,
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#F8FAFC',
+    marginLeft: 14,
+    letterSpacing: 0.3,
   },
   content: {
     padding: 20,
@@ -120,79 +173,141 @@ const styles = StyleSheet.create({
   },
   videoContainer: {
     width: "100%",
-    height: 250,
-    borderRadius: 15,
+    height: 260,
+    borderRadius: 16,
     backgroundColor: '#000',
     overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: 'rgba(216, 127, 0, 0.5)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(56, 189, 248, 0.35)',
     marginBottom: 20,
-    elevation: 10,
-    shadowColor: '#D87F00',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.5,
+    elevation: 8,
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
     shadowRadius: 10,
   },
   video: {
     flex: 1,
   },
   infoCard: {
-    backgroundColor: 'rgba(40, 20, 80, 0.6)',
+    backgroundColor: '#0F172A',
     padding: 20,
-    borderRadius: 15,
+    borderRadius: 16,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: 'rgba(100, 200, 255, 0.1)',
+    borderColor: 'rgba(56, 189, 248, 0.2)',
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 4,
   },
   infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 10,
+  },
+  iconWrapper: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: 'rgba(0, 242, 254, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 242, 254, 0.25)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  infoTextGroup: {
+    flex: 1,
+  },
+  infoLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#64748B',
+    letterSpacing: 1.2,
+    marginBottom: 2,
   },
   throwName: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#FFF3CE',
-    marginLeft: 10,
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#F8FAFC',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    marginVertical: 16,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  metaCol: {
+    flex: 1,
+  },
+  folderPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(0, 242, 254, 0.1)',
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    marginTop: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 242, 254, 0.25)',
   },
   folderText: {
-    fontSize: 16,
-    color: '#E0E0E0',
-    marginLeft: 10,
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#00F2FE',
+  },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 6,
   },
   dateText: {
-    fontSize: 16,
-    color: '#9CA3AF',
-    marginLeft: 10,
+    fontSize: 13,
+    color: '#94A3B8',
+    fontWeight: '500',
   },
   feedbackCard: {
-    backgroundColor: 'rgba(40, 20, 80, 0.6)',
-    padding: 20,
-    borderRadius: 15,
+    backgroundColor: '#0F172A',
+    padding: 22,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(216, 127, 0, 0.3)',
+    borderColor: 'rgba(56, 189, 248, 0.25)',
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 6,
   },
   feedbackHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 15,
+    marginBottom: 16,
+  },
+  feedbackIconBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: 'rgba(0, 242, 254, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 242, 254, 0.25)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 10,
   },
   feedbackTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#D87F00',
-    marginLeft: 10,
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#F8FAFC',
   },
   feedbackText: {
-    fontSize: 16,
-    color: '#FFF3CE',
+    fontSize: 15,
+    color: '#E2E8F0',
     lineHeight: 24,
-  },
-  errorText: {
-    color: '#FFF3CE',
-    fontSize: 18,
-    textAlign: 'center',
-    marginTop: 50,
   },
 });
 

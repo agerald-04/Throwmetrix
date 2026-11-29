@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Dimensions, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Dimensions, Alert, StatusBar } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from '@react-navigation/native';
@@ -10,7 +10,6 @@ import { ref, onValue } from 'firebase/database';
 const { width } = Dimensions.get('window');
 
 const HomeScreen = ({ navigation }) => {
-  // 1. Create state to hold the fetched throws and username
   const [recentThrows, setRecentThrows] = useState([]);
   const [userName, setUserName] = useState('Thrower');
 
@@ -23,11 +22,10 @@ const HomeScreen = ({ navigation }) => {
     }, [])
   );
 
-  // 2. Fetch data when the screen loads
+  // Fetch data when the screen loads
   useEffect(() => {
     if (!auth.currentUser) return;
 
-    // Reference the user's entire 'throws' node (which contains all folders)
     const throwsRef = ref(database, `users/${auth.currentUser.uid}/throws`);
 
     const unsubscribe = onValue(throwsRef, (snapshot) => {
@@ -35,25 +33,22 @@ const HomeScreen = ({ navigation }) => {
       let allThrows = [];
 
       if (data) {
-        // data is an object containing folders (Discus, Shotput, etc.)
-        // We need to loop through each folder and extract the throws
         Object.keys(data).forEach(folderName => {
           const folderThrows = data[folderName];
           Object.keys(folderThrows).forEach(throwId => {
             allThrows.push({
               id: throwId,
-              folder: folderName, // Keep track of which folder it came from
+              folder: folderName,
               ...folderThrows[throwId]
             });
           });
         });
 
-        // 3. Sort all throws by 'createdAt' (newest first)
+        // Sort all throws by 'createdAt' (newest first)
         allThrows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-        // 4. Limit to the 4 most recent throws
+        // Limit to the 4 most recent throws
         const topFourThrows = allThrows.slice(0, 4);
-        
         setRecentThrows(topFourThrows);
       } else {
         setRecentThrows([]);
@@ -62,7 +57,6 @@ const HomeScreen = ({ navigation }) => {
       console.error("Error fetching recent throws:", error);
     });
 
-    // Cleanup listener on unmount
     return () => unsubscribe();
   }, []);
 
@@ -94,47 +88,85 @@ const HomeScreen = ({ navigation }) => {
   };
 
   return (
-      <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <StatusBar barStyle="light-content" backgroundColor="#080B11" />
+      
       {/* Header Section */}
       <View style={styles.header}>
-        <Image
-          source={require('../assets/logo.png')}
-          style={styles.logo}
-        />
-        <Text style={styles.welcomeText}>Welcome, {userName}!</Text>
+        <View style={styles.headerLeft}>
+          <View style={styles.logoWrapper}>
+            <Image
+              source={require('../assets/appLogo.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
+          <View style={styles.welcomeTextGroup}>
+            <Text style={styles.welcomeSubtitle}>THROWMETRIX DASHBOARD</Text>
+            <Text style={styles.welcomeText}>Welcome, {userName}</Text>
+          </View>
+        </View>
       </View>
 
       {/* Quick Action - Analyze New Throw */}
-      <TouchableOpacity style={styles.analyzeButton} onPress={handleAnalyzeNewThrow}>
-        <Ionicons name="camera-outline" size={30} color="#FFFFFF" style={styles.analyzeButtonIcon} />
-        <Text style={styles.analyzeButtonText}>Analyze New Throw</Text>
+      <TouchableOpacity 
+        style={styles.analyzeButton} 
+        onPress={handleAnalyzeNewThrow}
+        activeOpacity={0.85}
+      >
+        <View style={styles.analyzeButtonIconWrapper}>
+          <Ionicons name="videocam" size={24} color="#00F2FE" />
+        </View>
+        <View style={styles.analyzeButtonTextGroup}>
+          <Text style={styles.analyzeButtonText}>Analyze New Throw</Text>
+          <Text style={styles.analyzeButtonSubtext}>Record or upload video for AI breakdown</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
       </TouchableOpacity>
 
       {/* Recent Throws Section */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recent Throws</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Recent Throws</Text>
+          <View style={styles.countBadge}>
+            <Text style={styles.countBadgeText}>{recentThrows.length} LOGGED</Text>
+          </View>
+        </View>
         
         {recentThrows.length === 0 ? (
-          <Text style={{ color: '#9CA3AF', textAlign: 'center', marginTop: 10 }}>
-            No recent throws found.
-          </Text>
+          <View style={styles.emptyCard}>
+            <Ionicons name="film-outline" size={42} color="#475569" style={{ marginBottom: 12 }} />
+            <Text style={styles.emptyTitle}>No throws recorded yet</Text>
+            <Text style={styles.emptySubtitle}>Tap "Analyze New Throw" above to start analyzing your technique.</Text>
+          </View>
         ) : (
           recentThrows.map(throwItem => (
             <View key={throwItem.id} style={styles.throwItem}>
-              {/* Note: Update icon logic if you want dynamic icons based on folder */}
-              <Ionicons name="videocam-outline" size={24} color="#D2691E" style={styles.throwItemIcon} />
-              <View style={styles.throwItemDetails}>
-                <Text style={styles.throwItemType}>{throwItem.name || 'Unnamed Throw'}</Text>
-                <Text style={styles.throwItemDate}>
-                  {throwItem.createdAt ? new Date(throwItem.createdAt).toLocaleDateString() : 'Unknown Date'}
-                </Text>
-                <Text style={styles.throwItemAnalysis}>Folder: {throwItem.folder}</Text>
+              <View style={styles.throwIconWrapper}>
+                <Ionicons name="analytics" size={22} color="#00F2FE" />
               </View>
+
+              <View style={styles.throwItemDetails}>
+                <Text style={styles.throwItemType} numberOfLines={1}>
+                  {throwItem.name || 'Unnamed Throw'}
+                </Text>
+                <View style={styles.throwMetaRow}>
+                  <View style={styles.folderPill}>
+                    <Text style={styles.folderPillText}>{throwItem.folder}</Text>
+                  </View>
+                  <Text style={styles.throwItemDate}>
+                    {throwItem.createdAt ? new Date(throwItem.createdAt).toLocaleDateString() : 'Recent'}
+                  </Text>
+                </View>
+              </View>
+
               <TouchableOpacity 
                 style={styles.viewDetailsButton}
                 onPress={() => navigation.navigate('ThrowDetails', { throwData: throwItem })}
+                activeOpacity={0.8}
               >
-                <Text style={styles.viewDetailsButtonText}>View Details</Text>
+                <Text style={styles.viewDetailsButtonText}>Details</Text>
+                <Ionicons name="chevron-forward" size={14} color="#00F2FE" style={{ marginLeft: 2 }} />
               </TouchableOpacity>
             </View>
           ))
@@ -142,12 +174,14 @@ const HomeScreen = ({ navigation }) => {
 
         {/* Note directing users to the Folders Screen */}
         <TouchableOpacity 
-          style={{ marginTop: 20, alignItems: 'center' }} 
+          style={styles.viewFoldersLink} 
           onPress={() => navigation.navigate('Folders')}
+          activeOpacity={0.7}
         >
-          <Text style={{ color: '#D87F00', fontSize: 16, textDecorationLine: 'underline' }}>
+          <Text style={styles.viewFoldersText}>
             View all throws in Folders
           </Text>
+          <Ionicons name="arrow-forward" size={16} color="#00F2FE" style={{ marginLeft: 6 }} />
         </TouchableOpacity>
       </View>
     </ScrollView>
@@ -157,141 +191,237 @@ const HomeScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#120A2C', // Deep Space Dark Blue/Purple
-  },  header: {
-    paddingVertical: 25,
-    paddingTop: 55, 
-    backgroundColor: '#201140', // Darker purple for header
+    backgroundColor: '#080B11',
+  },
+  header: {
+    paddingVertical: 22,
+    paddingTop: 54, 
+    paddingHorizontal: 20,
+    backgroundColor: '#0F172A',
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    marginBottom: 24,
+    borderWidth: 1, 
+    borderColor: 'rgba(56, 189, 248, 0.2)',
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 8,
+  },
+  headerLeft: {
+    flexDirection: 'row',
     alignItems: 'center',
-    borderBottomLeftRadius: 30,
-    borderBottomRightRadius: 30,
-    marginBottom: 25,
+  },
+  logoWrapper: {
+    width: 54,
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: 'rgba(8, 11, 17, 0.8)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 242, 254, 0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 14,
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 5,
+  },
+  logo: {
+    width: 42,
+    height: 42,
+  },
+  welcomeTextGroup: {
+    flex: 1,
+  },
+  welcomeSubtitle: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#00F2FE',
+    letterSpacing: 1.2,
+    marginBottom: 2,
+  },
+  welcomeText: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#F8FAFC',
+    letterSpacing: 0.3,
+  },
+  analyzeButton: {
+    backgroundColor: '#0284C7',
+    paddingVertical: 18,
+    paddingHorizontal: 18,
+    borderRadius: 16,
+    marginHorizontal: 16,
+    marginBottom: 28,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1, 
+    borderColor: '#38BDF8',
+    elevation: 8,
+    shadowColor: '#0284C7',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.45,
+    shadowRadius: 10,
+  },
+  analyzeButtonIconWrapper: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: 'rgba(8, 11, 17, 0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 242, 254, 0.3)',
+  },
+  analyzeButtonTextGroup: {
+    flex: 1,
+  },
+  analyzeButtonText: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#FFFFFF', 
+  },
+  analyzeButtonSubtext: {
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginTop: 2,
+  },
+  section: {
+    marginHorizontal: 16,
+    marginBottom: 35,
+  },
+  sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingRight: 25, // Increased padding to shift avatar left
-    elevation: 12,
-    shadowColor: '#00FFFF', // Cyan glow
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    borderWidth: 1, 
-    borderColor: 'rgba(100, 200, 255, 0.2)',
-  },
-  logo: {
-    width: 65,
-    height: 65,
-    resizeMode: 'contain',
-    marginRight: 15,
-    borderRadius: 32.5,
-    borderWidth: 2,
-    borderColor: '#D87F00',
-  },
-  welcomeText: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#FFF3CE', // Light cream for contrast
-    flex: 1,
-    textShadowColor: 'rgba(255, 165, 0, 0.7)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 5,
-  },
-  analyzeButton: {
-    backgroundColor: '#D87F00', // Vibrant Jupiter orange
-    paddingVertical: 20,
-    paddingHorizontal: 30,
-    borderRadius: 15,
-    marginHorizontal: 15,
-    marginBottom: 35,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 15,
-    shadowColor: '#FFA500', // Orange glow
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
-    borderWidth: 1, 
-    borderColor: 'rgba(255, 165, 0, 0.3)',
-  },
-  analyzeButtonIcon: {
-    marginRight: 12,
-    color: '#FFF3CE',
-  },
-  analyzeButtonText: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#FFF3CE', 
-    textShadowColor: 'rgba(0,0,0,0.4)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
-  },
-  section: {
-    marginHorizontal: 15,
-    marginBottom: 35,
+    marginBottom: 16,
   },
   sectionTitle: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#D87F00', // Vibrant orange for titles
-    marginBottom: 18,
-    textShadowColor: 'rgba(0,0,0,0.5)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 3,
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#F8FAFC',
+    letterSpacing: 0.3,
+  },
+  countBadge: {
+    backgroundColor: 'rgba(0, 242, 254, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 242, 254, 0.25)',
+    borderRadius: 12,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+  },
+  countBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#00F2FE',
+    letterSpacing: 1,
+  },
+  emptyCard: {
+    backgroundColor: '#0F172A',
+    borderRadius: 16,
+    padding: 30,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.15)',
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#F8FAFC',
+    marginBottom: 6,
+  },
+  emptySubtitle: {
+    fontSize: 13,
+    color: '#64748B',
+    textAlign: 'center',
+    lineHeight: 18,
   },
   throwItem: {
-    backgroundColor: 'rgba(40, 20, 80, 0.6)', // Dark transparent purple
-    padding: 22,
-    borderRadius: 18,
+    backgroundColor: '#0F172A',
+    padding: 16,
+    borderRadius: 16,
     marginBottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    elevation: 8,
-    shadowColor: '#00FFFF', // Subtle cyan glow
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 5,
+    elevation: 4,
+    shadowColor: '#00F2FE',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
     borderWidth: 1, 
-    borderColor: 'rgba(100, 200, 255, 0.1)',
+    borderColor: 'rgba(56, 189, 248, 0.18)',
   },
-  throwItemIcon: {
-    marginRight: 18,
-    color: '#D87F00', // Orange icon
+  throwIconWrapper: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: 'rgba(0, 242, 254, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 242, 254, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 14,
   },
   throwItemDetails: {
     flex: 1,
+    marginRight: 10,
   },
   throwItemType: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#FFF3CE',
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#F8FAFC',
+    marginBottom: 6,
+  },
+  throwMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  folderPill: {
+    backgroundColor: 'rgba(56, 189, 248, 0.12)',
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    marginRight: 8,
+  },
+  folderPillText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#38BDF8',
   },
   throwItemDate: {
-    fontSize: 16,
-    color: '#E0E0E0',
-    marginTop: 4,
-  },
-  throwItemAnalysis: {
-    fontSize: 16,
-    color: '#D87F00', // Vibrant orange
-    marginTop: 6,
-    fontWeight: 'bold',
+    fontSize: 12,
+    color: '#64748B',
   },
   viewDetailsButton: {
-    backgroundColor: '#6A3C00', // Darker red-brown
-    paddingVertical: 12,
-    paddingHorizontal: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(2, 132, 199, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.3)',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
     borderRadius: 10,
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
   },
   viewDetailsButtonText: {
-    color: '#FFF3CE',
+    color: '#00F2FE',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  viewFoldersLink: {
+    marginTop: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+  },
+  viewFoldersText: {
+    color: '#00F2FE',
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 });
 

@@ -24,8 +24,8 @@ export default function AuthNavigator() {
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F5DEB3' }}>
-        <ActivityIndicator size="large" color="#D2691E" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#080B11' }}>
+        <ActivityIndicator size="large" color="#00F2FE" />
       </View>
     );
   }
