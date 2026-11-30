@@ -64,10 +64,6 @@ const SettingsScreen = () => {
       <StatusBar barStyle="light-content" backgroundColor="#080B11" />
       
       <View style={styles.header}>
-        <View style={styles.headerKickerRow}>
-          <View style={styles.headerKickerDot} />
-          <Text style={styles.headerSubtitle}>ATHLETE PREFERENCES</Text>
-        </View>
         <Text style={styles.headerTitle}>Settings</Text>
       </View>
 
@@ -128,16 +124,6 @@ const SettingsScreen = () => {
         <View style={styles.telemetryCard}>
           <View style={styles.telemetryItem}>
             <View style={styles.telemetryIconRow}>
-              <Ionicons name="sparkles" size={15} color="#00F2FE" />
-              <Text style={styles.telemetryLabel}>AI VISION</Text>
-            </View>
-            <Text style={[styles.telemetryVal, { color: '#00F2FE' }]}>Gemini 3.8</Text>
-          </View>
-
-          <View style={styles.telemetryDivider} />
-
-          <View style={styles.telemetryItem}>
-            <View style={styles.telemetryIconRow}>
               <Ionicons name="cloud-done-outline" size={15} color="#10B981" />
               <Text style={styles.telemetryLabel}>CLOUD SYNC</Text>
             </View>
@@ -177,7 +163,7 @@ const SettingsScreen = () => {
       <View style={[styles.section, styles.logoutSection]}>
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.8}>
           <Ionicons name="log-out-outline" size={20} color="#F87171" />
-          <Text style={styles.logoutText}>Sign Out of Session</Text>
+          <Text style={styles.logoutText}>Sign Out</Text>
         </TouchableOpacity>
       </View>
       
@@ -198,24 +184,6 @@ const styles = StyleSheet.create({
   },
   header: {
     marginBottom: 26,
-  },
-  headerKickerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  headerKickerDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#00F2FE',
-    marginRight: 6,
-  },
-  headerSubtitle: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#00F2FE',
-    letterSpacing: 1.5,
   },
   headerTitle: {
     fontSize: 28,

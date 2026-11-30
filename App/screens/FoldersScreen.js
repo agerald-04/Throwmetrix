@@ -36,7 +36,6 @@ const FoldersScreen = () => {
       name: 'Discus', 
       icon: require('../assets/disc.jpg'), 
       color: '#00F2FE', 
-      tag: 'AERODYNAMICS',
       accentBg: 'rgba(0, 242, 254, 0.12)',
       border: 'rgba(0, 242, 254, 0.35)'
     },
@@ -44,7 +43,6 @@ const FoldersScreen = () => {
       name: 'Shotput', 
       icon: require('../assets/shot.jpg'), 
       color: '#FB923C', 
-      tag: 'EXPLOSIVE POWER',
       accentBg: 'rgba(251, 146, 60, 0.12)',
       border: 'rgba(251, 146, 60, 0.35)'
     }, 
@@ -52,7 +50,6 @@ const FoldersScreen = () => {
       name: 'Javelin', 
       icon: require('../assets/jav.jpg'), 
       color: '#2DD4BF', 
-      tag: 'LINEAR VELOCITY',
       accentBg: 'rgba(45, 212, 191, 0.12)',
       border: 'rgba(45, 212, 191, 0.35)'
     }, 
@@ -60,7 +57,6 @@ const FoldersScreen = () => {
       name: 'Uncategorized', 
       icon: 'folder-open-outline', 
       color: '#A78BFA', 
-      tag: 'CUSTOM LOGS',
       accentBg: 'rgba(167, 139, 250, 0.12)',
       border: 'rgba(167, 139, 250, 0.35)'
     }
@@ -148,14 +144,9 @@ const FoldersScreen = () => {
       </View>
 
       <Text style={styles.folderName}>{folder.name}</Text>
-      
-      {/* Telemetry Tag */}
-      <View style={[styles.disciplineTag, { backgroundColor: folder.accentBg, borderColor: folder.color }]}>
-        <Text style={[styles.disciplineTagText, { color: folder.color }]}>{folder.tag}</Text>
-      </View>
 
       <View style={styles.openRow}>
-        <Text style={[styles.openRowText, { color: folder.color }]}>Open Archive</Text>
+        <Text style={[styles.openRowText, { color: folder.color }]}>Open Folder</Text>
         <Ionicons name="chevron-forward" size={13} color={folder.color} style={{ marginLeft: 2 }} />
       </View>
     </TouchableOpacity>
@@ -211,7 +202,7 @@ const FoldersScreen = () => {
         <View style={styles.header}> 
           <TouchableOpacity onPress={() => setSelectedFolder(null)} style={styles.backButton} activeOpacity={0.7}>
             <Ionicons name="arrow-back" size={24} color={currentFolderConfig.color} />
-            <Text style={styles.headerTitle}>{selectedFolder} Archive</Text>
+            <Text style={styles.headerTitle}>{selectedFolder} Folder</Text>
           </TouchableOpacity>
           <View style={[styles.headerFolderBadge, { backgroundColor: currentFolderConfig.accentBg, borderColor: currentFolderConfig.color }]}>
             <Text style={[styles.headerFolderBadgeText, { color: currentFolderConfig.color }]}>{folderData.length} LOGS</Text>
@@ -247,7 +238,7 @@ const FoldersScreen = () => {
           <View style={styles.kickerDot} />
           <Text style={styles.screenSubtitle}>EVENT DISCIPLINES</Text>
         </View>
-        <Text style={styles.screenTitle}>Throw Archives</Text>
+        <Text style={styles.screenTitle}>Throw Folders</Text>
       </View>
       
       <View style={styles.foldersGrid}>
@@ -298,7 +289,7 @@ const styles = StyleSheet.create({
   folderCard: {
     width: '48%',
     backgroundColor: '#0F172A',
-    paddingVertical: 20,
+    paddingVertical: 22,
     paddingHorizontal: 12,
     borderRadius: 20,
     alignItems: 'center',
@@ -342,19 +333,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#F8FAFC',
     textAlign: 'center',
-    marginBottom: 6,
-  },
-  disciplineTag: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingVertical: 3,
-    paddingHorizontal: 8,
     marginBottom: 10,
-  },
-  disciplineTagText: {
-    fontSize: 9,
-    fontWeight: '800',
-    letterSpacing: 0.8,
   },
   openRow: {
     flexDirection: 'row',
@@ -362,8 +341,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   openRowText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
+    letterSpacing: 0.3,
   },
   header: {
     paddingHorizontal: 20,

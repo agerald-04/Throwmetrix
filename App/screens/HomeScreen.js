@@ -114,7 +114,7 @@ const HomeScreen = ({ navigation }) => {
               />
             </View>
             <View style={styles.welcomeTextGroup}>
-              <Text style={styles.welcomeSubtitle}>BIOMECHANICAL HUB</Text>
+              <Text style={styles.welcomeSubtitle}>Throwmetrix Dashboard</Text>
               <Text style={styles.welcomeText}>Welcome, {userName}</Text>
             </View>
           </View>
@@ -133,14 +133,6 @@ const HomeScreen = ({ navigation }) => {
               <Text style={styles.statLabel}>ANALYZED</Text>
             </View>
             <Text style={[styles.statValue, { color: '#00F2FE' }]}>{totalThrowsCount}</Text>
-          </View>
-
-          <View style={[styles.statBox, styles.statBoxEmerald]}>
-            <View style={styles.statIconRow}>
-              <Ionicons name="sparkles" size={14} color="#10B981" />
-              <Text style={styles.statLabel}>AI MODEL</Text>
-            </View>
-            <Text style={[styles.statValue, { color: '#10B981' }]}>v3.8</Text>
           </View>
 
           <View style={[styles.statBox, styles.statBoxViolet]}>
@@ -163,12 +155,7 @@ const HomeScreen = ({ navigation }) => {
           <Ionicons name="videocam" size={26} color="#00F2FE" />
         </View>
         <View style={styles.analyzeButtonTextGroup}>
-          <View style={styles.analyzeBadgeRow}>
-            <Text style={styles.analyzeButtonText}>Analyze New Throw</Text>
-            <View style={styles.scanPill}>
-              <Text style={styles.scanPillText}>AI SCAN</Text>
-            </View>
-          </View>
+          <Text style={styles.analyzeButtonText}>Analyze New Throw</Text>
           <Text style={styles.analyzeButtonSubtext}>Record or pick video for instant coaching cues</Text>
         </View>
         <View style={styles.chevronBubble}>
@@ -233,21 +220,6 @@ const HomeScreen = ({ navigation }) => {
             );
           })
         )}
-
-        {/* Link directing users to the Folders Screen */}
-        <TouchableOpacity 
-          style={styles.viewFoldersLink} 
-          onPress={() => navigation.navigate('Folders')}
-          activeOpacity={0.7}
-        >
-          <View style={styles.viewFoldersInner}>
-            <Ionicons name="folder-open-outline" size={18} color="#00F2FE" style={{ marginRight: 8 }} />
-            <Text style={styles.viewFoldersText}>
-              Browse All Disciplines in Folders
-            </Text>
-            <Ionicons name="arrow-forward" size={16} color="#00F2FE" style={{ marginLeft: 6 }} />
-          </View>
-        </TouchableOpacity>
       </View>
     </ScrollView>
   );
@@ -353,7 +325,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   statBox: {
-    width: '31%',
+    width: '48%',
     backgroundColor: 'rgba(8, 11, 17, 0.75)',
     borderRadius: 14,
     paddingVertical: 10,
@@ -362,9 +334,6 @@ const styles = StyleSheet.create({
   },
   statBoxCyan: {
     borderColor: 'rgba(0, 242, 254, 0.25)',
-  },
-  statBoxEmerald: {
-    borderColor: 'rgba(16, 185, 129, 0.25)',
   },
   statBoxViolet: {
     borderColor: 'rgba(167, 139, 250, 0.25)',
@@ -417,29 +386,10 @@ const styles = StyleSheet.create({
   analyzeButtonTextGroup: {
     flex: 1,
   },
-  analyzeBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   analyzeButtonText: {
     fontSize: 17,
     fontWeight: '800',
     color: '#FFFFFF', 
-  },
-  scanPill: {
-    backgroundColor: 'rgba(0, 242, 254, 0.2)',
-    borderWidth: 1,
-    borderColor: '#00F2FE',
-    borderRadius: 6,
-    paddingVertical: 2,
-    paddingHorizontal: 6,
-    marginLeft: 8,
-  },
-  scanPillText: {
-    color: '#00F2FE',
-    fontSize: 9,
-    fontWeight: '900',
-    letterSpacing: 0.8,
   },
   analyzeButtonSubtext: {
     fontSize: 12,
@@ -597,25 +547,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '800',
     letterSpacing: 0.3,
-  },
-  viewFoldersLink: {
-    marginTop: 18,
-    borderRadius: 14,
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 242, 254, 0.25)',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-  },
-  viewFoldersInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  viewFoldersText: {
-    color: '#00F2FE',
-    fontSize: 14,
-    fontWeight: '700',
   },
 });
 

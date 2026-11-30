@@ -145,14 +145,14 @@ const AnalysisScreen = ({ navigation, route }) => {
         {status === "not_started" && (
           <TouchableOpacity style={styles.analyzeButton} onPress={handleAnalyze} activeOpacity={0.85}>
             <Ionicons name="sparkles" size={22} color="#00F2FE" style={{ marginRight: 10 }} />
-            <Text style={styles.buttonText}>Run AI Technique Analysis</Text>
+            <Text style={styles.buttonText}>Analyze</Text>
           </TouchableOpacity>
         )}
 
         {status === "in_progress" && (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#00F2FE" />
-            <Text style={styles.loadingText}>Gemini AI is analyzing biomechanics & power...</Text>
+            <Text style={styles.loadingText}>Your video is being processed...</Text>
           </View>
         )}
 
