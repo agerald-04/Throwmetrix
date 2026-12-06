@@ -75,6 +75,10 @@ const LoginScreen = ({ navigation }) => {
             </View>
 
             <Text style={styles.title}>Throwmetrix</Text>
+            <View style={styles.sloganBadge}>
+              <Ionicons name="trending-up-outline" size={15} color="#00F2FE" style={styles.sloganIcon} />
+              <Text style={styles.sloganText}>Control your own trajectory</Text>
+            </View>
             <Text style={styles.subtitle}>Log in to access app features</Text>
           </View>
 
@@ -218,11 +222,32 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     textAlign: 'center',
   },
+  sloganBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 242, 254, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 242, 254, 0.28)',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginTop: 10,
+    marginBottom: 6,
+  },
+  sloganIcon: {
+    marginRight: 6,
+  },
+  sloganText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#00F2FE',
+    letterSpacing: 0.3,
+  },
   subtitle: {
     fontSize: 14,
     color: '#94A3B8',
     textAlign: 'center',
-    marginTop: 6,
+    marginTop: 2,
     paddingHorizontal: 10,
   },
   formCard: {
