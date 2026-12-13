@@ -18,7 +18,10 @@
       "supportsTablet": true,
       "userInterfaceStyle": "dark",
       "bundleIdentifier": "com.mechanalytixstandard.throwmetrix",
-      "googleServicesFile": "./GoogleService-Info.plist"
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -35,6 +38,11 @@
           "backgroundColor": "#080B11"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "4043263f-dcd2-4403-a125-dbd88d275771"
+      }
+    }
   }
 }
