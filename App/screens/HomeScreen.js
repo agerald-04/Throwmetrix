@@ -65,11 +65,17 @@ const HomeScreen = ({ navigation }) => {
         setTotalThrowsCount(0);
       }
     }, (error) => {
-      console.error("Error fetching recent throws:", error);
+      if (error?.message?.includes('permission_denied') || error?.code === 'PERMISSION_DENIED') {
+        console.warn("Realtime Database permission denied: Ensure database.rules.json rules are published in Firebase Console.");
+      } else {
+        console.error("Error fetching recent throws:", error);
+      }
+      setRecentThrows([]);
+      setTotalThrowsCount(0);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [auth.currentUser?.uid]);
 
   const handleAnalyzeNewThrow = async () => {
     try {

@@ -82,9 +82,14 @@ const FoldersScreen = () => {
         setFolderData(loadedThrows);
         setLoading(false);
       }, (error) => {
-        console.error("Firebase read error:", error);
+        if (error?.message?.includes('permission_denied') || error?.code === 'PERMISSION_DENIED') {
+          console.warn("Realtime Database permission denied in FoldersScreen: Ensure database.rules.json rules are published in Firebase Console.");
+        } else {
+          console.error("Firebase read error:", error);
+          Alert.alert("Error", "Failed to load folder data.");
+        }
+        setFolderData([]);
         setLoading(false);
-        Alert.alert("Error", "Failed to load folder data.");
       });
 
       return () => unsubscribe();
