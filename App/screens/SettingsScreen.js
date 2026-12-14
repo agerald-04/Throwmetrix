@@ -153,7 +153,7 @@ const SettingsScreen = () => {
             subtitle="Contact coaching tech support"
             onPress={() => Alert.alert(
               'Help & Support', 
-              'Email me at the.mechanalytix.standard@gmail.com if you have any questions or need help navigating through the app.\n\nYou can also email me if you want a feature added to the app and I’ll do my best to add it!'
+              'Email me at throwmetrix@mechanalytixstandard.com if you have any questions or need help navigating through the app.\n\nYou can also email me if you want a feature added to the app and I’ll do my best to add it!'
             )} 
           />
         </View>
