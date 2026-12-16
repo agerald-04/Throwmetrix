@@ -15,7 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { VideoView, useVideoPlayer } from "expo-video";
 import * as FileSystem from "expo-file-system/legacy";
 import { Ionicons } from '@expo/vector-icons';
-import { analyzeThrowTechnique } from "../services/geminiService";
+import { analyzeThrowTechnique, isSupportedThrow, detectThrowDiscipline } from "../services/geminiService";
 import { auth, database, storage } from '../config/firebaseConfig';
 import { ref, push, set } from 'firebase/database';
 import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -53,11 +53,9 @@ const AnalysisScreen = ({ navigation, route }) => {
       setFeedback(resultText);
       setStatus("completed");
       
-      // Attempt to auto-detect folder
-      const lowerResult = resultText.toLowerCase();
-      if (lowerResult.includes("discus")) setSelectedFolder("Discus");
-      else if (lowerResult.includes("shot put") || lowerResult.includes("shotput")) setSelectedFolder("Shotput");
-      else if (lowerResult.includes("javelin")) setSelectedFolder("Javelin");
+      // Auto-detect folder only if it is a supported throwing event
+      const detectedFolder = detectThrowDiscipline(resultText);
+      setSelectedFolder(detectedFolder);
 
     } catch (err) {
       console.error(err);
@@ -142,6 +140,13 @@ const AnalysisScreen = ({ navigation, route }) => {
           <VideoView style={styles.video} player={player} allowsFullscreen contentFit="contain" />
         </View>
 
+        <View style={styles.supportedBadge}>
+          <Ionicons name="information-circle-outline" size={16} color="#00F2FE" style={{ marginRight: 6 }} />
+          <Text style={styles.supportedText}>
+            Specialized for Shot Put, Discus & Javelin analysis
+          </Text>
+        </View>
+
         {status === "not_started" && (
           <TouchableOpacity style={styles.analyzeButton} onPress={handleAnalyze} activeOpacity={0.85}>
             <Ionicons name="sparkles" size={22} color="#00F2FE" style={{ marginRight: 10 }} />
@@ -157,19 +162,56 @@ const AnalysisScreen = ({ navigation, route }) => {
         )}
 
         {status === "completed" && feedback && (
-          <View style={styles.feedbackCard}>
+          <View style={[
+            styles.feedbackCard,
+            !isSupportedThrow(feedback) && styles.unsupportedCard,
+          ]}>
             <View style={styles.feedbackHeader}>
-              <View style={styles.feedbackIconBadge}>
-                <Ionicons name="analytics" size={20} color="#00F2FE" />
+              <View style={[
+                styles.feedbackIconBadge,
+                !isSupportedThrow(feedback) && styles.unsupportedIconBadge,
+              ]}>
+                <Ionicons 
+                  name={isSupportedThrow(feedback) ? "analytics" : "alert-circle"} 
+                  size={20} 
+                  color={isSupportedThrow(feedback) ? "#00F2FE" : "#FB923C"} 
+                />
               </View>
-              <Text style={styles.feedbackTitle}>AI Coaching Cues</Text>
+              <Text style={[
+                styles.feedbackTitle,
+                !isSupportedThrow(feedback) && styles.unsupportedTitle,
+              ]}>
+                {isSupportedThrow(feedback) ? "AI Coaching Cues" : "Unsupported Video"}
+              </Text>
             </View>
             <Text style={styles.feedbackText}>{feedback}</Text>
             
-            <TouchableOpacity style={styles.saveButton} onPress={() => setModalVisible(true)} activeOpacity={0.85}>
-              <Ionicons name="save-outline" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
-              <Text style={styles.saveButtonText}>Save to Logs</Text>
-            </TouchableOpacity>
+            {isSupportedThrow(feedback) ? (
+              <TouchableOpacity style={styles.saveButton} onPress={() => setModalVisible(true)} activeOpacity={0.85}>
+                <Ionicons name="save-outline" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+                <Text style={styles.saveButtonText}>Save to Logs</Text>
+              </TouchableOpacity>
+            ) : (
+              <View style={styles.unsupportedActions}>
+                <TouchableOpacity 
+                  style={styles.retryButton} 
+                  onPress={() => navigation.goBack()} 
+                  activeOpacity={0.85}
+                >
+                  <Ionicons name="videocam-outline" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+                  <Text style={styles.retryButtonText}>Choose Throwing Video</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={styles.secondarySaveButton} 
+                  onPress={() => setModalVisible(true)} 
+                  activeOpacity={0.85}
+                >
+                  <Ionicons name="save-outline" size={18} color="#94A3B8" style={{ marginRight: 6 }} />
+                  <Text style={styles.secondarySaveButtonText}>Save to Uncategorized</Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
         )}
       </ScrollView>
@@ -464,6 +506,68 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '800',
     fontSize: 15,
+  },
+  supportedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 18,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    backgroundColor: 'rgba(0, 242, 254, 0.08)',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 242, 254, 0.25)',
+  },
+  supportedText: {
+    color: '#38BDF8',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  unsupportedCard: {
+    borderColor: 'rgba(251, 146, 60, 0.35)',
+    shadowColor: '#FB923C',
+  },
+  unsupportedIconBadge: {
+    backgroundColor: 'rgba(251, 146, 60, 0.1)',
+    borderColor: 'rgba(251, 146, 60, 0.3)',
+  },
+  unsupportedTitle: {
+    color: '#FB923C',
+  },
+  unsupportedActions: {
+    marginTop: 20,
+    gap: 12,
+  },
+  retryButton: {
+    backgroundColor: '#0284C7',
+    padding: 15,
+    borderRadius: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#38BDF8',
+  },
+  retryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  secondarySaveButton: {
+    padding: 13,
+    borderRadius: 12,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(15, 23, 42, 0.6)',
+    borderWidth: 1,
+    borderColor: 'rgba(148, 163, 184, 0.2)',
+  },
+  secondarySaveButtonText: {
+    color: '#94A3B8',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
 
