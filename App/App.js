@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { View, StatusBar, StyleSheet } from 'react-native';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -6,9 +6,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from './config/firebaseConfig';
 import AuthNavigator from './navigation/AuthNavigator';
-import StartupScreen from './screens/StartupScreen';
 
-// Ensure native splash doesn't block custom StartupScreen
+// Keep the native splash screen visible while loading initial resources/session
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const customDarkTheme = {
@@ -24,38 +23,36 @@ const customDarkTheme = {
 };
 
 export default function App() {
-  const [sessionReady, setSessionReady] = useState(false);
-  const [showStartup, setShowStartup] = useState(true);
+  const [appIsReady, setAppIsReady] = useState(false);
 
   useEffect(() => {
-    // Hide the native splash screen immediately so our StartupScreen is displayed right away
-    SplashScreen.hideAsync().catch(() => {});
-
     // Listen for auth/session ready in the background
     const unsubscribe = onAuthStateChanged(auth, () => {
-      setSessionReady(true);
+      setAppIsReady(true);
     });
     return unsubscribe;
   }, []);
 
+  const onLayoutRootView = useCallback(async () => {
+    if (appIsReady) {
+      // Hide the native splash screen once the root view layout has completed
+      await SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [appIsReady]);
+
+  if (!appIsReady) {
+    return null;
+  }
+
   return (
     <SafeAreaProvider>
       <StatusBar barStyle="light-content" backgroundColor="#080B11" translucent />
-      <View style={styles.root}>
-        {/* Main application navigation mounts and loads in background */}
+      <View style={styles.root} onLayout={onLayoutRootView}>
         <SafeAreaView style={styles.safeArea} edges={['right', 'left']}>
           <NavigationContainer theme={customDarkTheme}>
             <AuthNavigator />
           </NavigationContainer>
         </SafeAreaView>
-
-        {/* Start-up loading screen displays first and transitions smoothly */}
-        {showStartup && (
-          <StartupScreen
-            isReady={sessionReady}
-            onFinish={() => setShowStartup(false)}
-          />
-        )}
       </View>
     </SafeAreaProvider>
   );
