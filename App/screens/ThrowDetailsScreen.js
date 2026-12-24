@@ -102,7 +102,7 @@ const ThrowDetailsScreen = ({ navigation, route }) => {
             <View style={styles.feedbackIconBadge}>
               <Ionicons name="analytics" size={20} color="#00F2FE" />
             </View>
-            <Text style={styles.feedbackTitle}>AI Coaching Cues</Text>
+            <Text style={styles.feedbackTitle}>Throwmetrix Analysis</Text>
           </View>
           <Text style={styles.feedbackText}>{throwData.analysis || "No analysis available for this throw."}</Text>
         </View>

@@ -181,7 +181,7 @@ const AnalysisScreen = ({ navigation, route }) => {
                 styles.feedbackTitle,
                 !isSupportedThrow(feedback) && styles.unsupportedTitle,
               ]}>
-                {isSupportedThrow(feedback) ? "AI Coaching Cues" : "Unsupported Video"}
+                {isSupportedThrow(feedback) ? "Throwmetrix Analysis" : "Unsupported Video"}
               </Text>
             </View>
             <Text style={styles.feedbackText}>{feedback}</Text>
