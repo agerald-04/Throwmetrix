@@ -6,6 +6,7 @@ import LoginScreen from '../screens/Auth/LoginScreen';
 import SignupScreen from '../screens/Auth/SignupScreen';
 import TabNavigator from './TabNavigator';
 import AnalyzeThrowScreen from '../screens/AnalyzeThrowScreen';
+import AthleteProfileScreen from '../screens/AthleteProfileScreen';
 
 const AuthStack = createStackNavigator();
 
@@ -28,6 +29,10 @@ export default function AuthNavigator() {
             name="AnalyzeThrow" 
             component={AnalyzeThrowScreen} 
             options={{ presentation: 'modal' }}
+          />
+          <AuthStack.Screen
+            name="AthleteProfile"
+            component={AthleteProfileScreen}
           />
         </>
       ) : (

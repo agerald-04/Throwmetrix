@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import HomeStackNavigator from './HomeStackNavigator';
 import FoldersScreen from '../screens/FoldersScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import { colors, typography } from '../constants/theme';
 
 const Tab = createBottomTabNavigator();
 
@@ -26,24 +27,24 @@ const TabNavigator = () => {
 
           return <Ionicons name={iconName} size={size || 22} color={color} />;
         },
-        tabBarActiveTintColor: '#00F2FE', // Electric cyan for active tab
-        tabBarInactiveTintColor: '#64748B', // Muted slate for inactive tab
+        tabBarActiveTintColor: colors.cyan,
+        tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
-          backgroundColor: '#0A0E17',
+          backgroundColor: colors.surface,
           borderTopWidth: 1,
-          borderTopColor: 'rgba(56, 189, 248, 0.2)',
+          borderTopColor: colors.cardBorderSubtle,
           height: Platform.OS === 'ios' ? 84 : 68,
           paddingBottom: Platform.OS === 'ios' ? 24 : 10,
           paddingTop: 8,
           elevation: 12,
-          shadowColor: '#00F2FE',
+          shadowColor: colors.cyan,
           shadowOffset: { width: 0, height: -4 },
           shadowOpacity: 0.15,
           shadowRadius: 10,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '700',
+          fontSize: typography.sizes.xs,
+          fontWeight: typography.weights.bold,
           letterSpacing: 0.4,
         },
         headerShown: false,
@@ -57,7 +58,7 @@ const TabNavigator = () => {
       <Tab.Screen
         name="Folders"
         component={FoldersScreen}
-        options={{ tabBarLabel: 'Folders' }}
+        options={{ tabBarLabel: 'Vault' }}
       />
       <Tab.Screen
         name="Settings"

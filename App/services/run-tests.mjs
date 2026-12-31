@@ -18,3 +18,5 @@ register(
 );
 
 await import("./geminiService.test.mjs");
+await import("../scripts/migrateToEvents.test.mjs");
+await import("./profileSync.test.mjs");

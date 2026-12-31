@@ -1,5 +1,46 @@
 {
   "rules": {
+    "events": {
+      "$eventId": {
+        // Read allowed if user is authenticated and is the owner or an authorized member
+        ".read": "auth != null && (!data.exists() || data.child('metadata/ownerId').val() === auth.uid || data.child('metadata/members/' + auth.uid).val() === true)",
+        
+        // Write allowed if user is authenticated and is creating the event as owner, or is existing owner/member
+        ".write": "auth != null && (!data.exists() ? newData.child('metadata/ownerId').val() === auth.uid : (data.child('metadata/ownerId').val() === auth.uid || data.child('metadata/members/' + auth.uid).val() === true))",
+
+        "metadata": {
+          ".validate": "newData.hasChildren(['ownerId', 'createdAt']) && newData.child('ownerId').isString() && newData.child('createdAt').isNumber()"
+        },
+        "attempts": {
+          "$attemptId": {
+            ".validate": "newData.hasChildren(['athleteId', 'timestamp']) && newData.child('athleteId').isString() && newData.child('timestamp').isNumber()"
+          }
+        },
+        "measurements": {
+          "$measurementId": {
+            ".validate": "newData.hasChildren(['timestamp']) && newData.child('timestamp').isNumber()"
+          }
+        },
+        "media": {
+          "$mediaId": {
+            ".validate": "newData.hasChildren(['uploadedBy', 'storagePath']) && newData.child('uploadedBy').isString() && newData.child('storagePath').isString()"
+          }
+        },
+        "analysis": {
+          "$analysisId": {
+            ".validate": "newData.hasChildren(['text', 'generatedAt']) && newData.child('text').isString() && newData.child('generatedAt').isNumber()"
+          }
+        }
+      }
+    },
+    // Index mapping user IDs to their authorized event IDs
+    "user_events": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    // Backward compatibility for legacy user-scoped data during active migration
     "users": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
