@@ -16,6 +16,7 @@
     },
     "ios": {
       "supportsTablet": true,
+      "buildNumber": "1",
       "userInterfaceStyle": "dark",
       "bundleIdentifier": "com.mechanalytixstandard.throwmetrix",
       "googleServicesFile": "./GoogleService-Info.plist",
