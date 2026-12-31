@@ -258,7 +258,7 @@ const FoldersScreen = () => {
           <FlatList
             data={folderData}
             renderItem={renderThrowItem}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item, index) => item.id || `throw-${index}`}
             contentContainerStyle={styles.listContent}
             ListEmptyComponent={
               <View style={styles.emptyContainer}>

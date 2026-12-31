@@ -6,12 +6,12 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   ScrollView,
-  SafeAreaView,
   Alert,
   Modal,
   TextInput,
   StatusBar,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useVideoPlayer, VideoView } from "expo-video";
 import * as FileSystem from "expo-file-system/legacy";
 import { Ionicons } from "@expo/vector-icons";
@@ -29,7 +29,7 @@ import BentoCard from "../components/BentoCard";
 import FieldButton from "../components/FieldButton";
 
 const AnalysisScreen = ({ navigation, route }) => {
-  const { videoUri } = route.params;
+  const { videoUri } = route.params || {};
 
   const [status, setStatus] = useState("not_started");
   const [feedback, setFeedback] = useState(null);
@@ -38,9 +38,11 @@ const AnalysisScreen = ({ navigation, route }) => {
   const [selectedFolder, setSelectedFolder] = useState("Uncategorized");
   const [isSaving, setIsSaving] = useState(false);
 
-  const player = useVideoPlayer(videoUri, (p) => {
-    p.loop = true;
-    p.play();
+  const player = useVideoPlayer(videoUri || "", (p) => {
+    if (videoUri) {
+      p.loop = true;
+      p.play();
+    }
   });
 
   const handleAnalyze = async () => {

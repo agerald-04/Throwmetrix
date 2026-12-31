@@ -265,7 +265,7 @@ const HomeScreen = ({ navigation }) => {
                 : (throwItem.folder || 'THROW').toUpperCase();
 
               return (
-                <View key={throwItem.id}>
+                <View key={throwItem.id || `throw-${index}`}>
                   <TouchableOpacity
                     style={styles.throwRow}
                     onPress={() => navigation.navigate('ThrowDetails', { throwData: throwItem })}

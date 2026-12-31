@@ -1,11 +1,19 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, StatusBar, StyleSheet } from 'react-native';
+import { View, StatusBar, StyleSheet, LogBox } from 'react-native';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from './config/firebaseConfig';
 import AuthNavigator from './navigation/AuthNavigator';
+
+// Ignore known expo-notifications advisory messages in Expo Go
+LogBox.ignoreLogs([
+  '`expo-notifications` functionality is not fully supported in Expo Go:',
+  'expo-notifications: Android Push notifications',
+  /expo-notifications.*not fully supported in Expo Go/,
+  /Android Push notifications.*removed from Expo Go/,
+]);
 
 // Keep the native splash screen visible while loading initial resources/session
 SplashScreen.preventAutoHideAsync().catch(() => {});
